@@ -1,0 +1,981 @@
+/* ================================================================
+   DarkWatch — style.css
+   ================================================================
+
+   فهرس الملف:
+   1. CSS Variables (المتغيرات)
+   2. Reset & Base
+   3. Scanline Effect
+   4. Header
+   5. Navigation
+   6. Pages System
+   7. Stat Cards
+   8. Grid Layouts
+   9. Panel Component
+   10. Alert Items
+   11. Live Feed
+   12. Threat Heatmap
+   13. Donut Chart Helpers
+   14. Search Page
+   15. Analytics / Charts
+   16. User Table
+   17. Animations
+   18. Scrollbar
+   19. Responsive
+================================================================ */
+
+
+/* ================================================================
+   1. CSS VARIABLES — المتغيرات
+   ================================================================
+
+   CSS Variables (أو CSS Custom Properties) هي زي متغيرات البرمجة
+   بس جوا الـ CSS.
+
+   طريقة التعريف:
+     :root { --اسم-المتغير: القيمة; }
+
+   طريقة الاستخدام:
+     color: var(--green);
+
+   الفايدة:
+   - لو عايز تغير اللون الأخضر مثلاً، بتغيره في مكان واحد بس
+     وبيتغير في كل الـ project تلقائياً
+   - أسهل قراءة من كتابة hex codes (#00ff88) في كل مكان
+================================================================ */
+
+:root {
+  /* ---- الخلفيات ---- */
+  --bg:      #0a0c0f;   /* أغمق خلفية: الـ body */
+  --bg2:     #0f1318;   /* متوسط: headers و panels */
+  --bg3:     #141920;   /* أفتح شوية: panel headers */
+
+  /* ---- الحدود ---- */
+  --border:  rgba(0, 255, 136, 0.12);   /* حدود خفيفة */
+  --border2: rgba(0, 255, 136, 0.25);   /* حدود أوضح (hover) */
+
+  /* ---- الألوان الأساسية ---- */
+  --green:      #00ff88;
+  --green-dim:  rgba(0, 255, 136, 0.15);
+  --green-glow: rgba(0, 255, 136, 0.4);
+  --red:        #ff4444;
+  --red-dim:    rgba(255, 68, 68, 0.15);
+  --amber:      #ffaa00;
+  --amber-dim:  rgba(255, 170, 0, 0.12);
+  --blue:       #00aaff;
+  --blue-dim:   rgba(0, 170, 255, 0.12);
+  --purple:     #aa66ff;
+
+  /* ---- النصوص ---- */
+  --text:  #c8d8c8;   /* النص الأساسي */
+  --text2: #7a9a7a;   /* نص ثانوي (muted) */
+
+  /* ---- الخطوط ---- */
+  --mono: 'JetBrains Mono', monospace;   /* terminal/code font */
+  --sans: 'Syne', sans-serif;            /* عناوين كبيرة */
+}
+
+
+/* ================================================================
+   2. RESET & BASE
+   ================================================================
+
+   * selector = بيطبق على كل العناصر في الصفحة
+   box-sizing: border-box = مهم جداً!
+
+   الـ default في الـ CSS: لو عملت عنصر width: 200px وضفت عليه
+   padding: 20px، الحجم الفعلي بيبقى 240px.
+
+   box-sizing: border-box = الـ padding والـ border بيتحسبوا
+   جوا الـ width مش فوقيه. يعني 200px تبقى 200px دايماً.
+================================================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;  /* يمنع الـ scroll الجانبي */
+}
+
+
+/* ================================================================
+   3. SCANLINE OVERLAY
+   ================================================================
+
+   الـ .scanline-overlay هو div فاضي في الـ HTML
+   position: fixed = بيفضل ثابت حتى لو scroll-ت الصفحة
+   pointer-events: none = مش بيستقبل أي clicks (بيخلي العناصر
+   اللي تحته تشتغل عادي)
+   z-index: 1000 = بيكون فوق كل حاجة تانية
+
+   الـ repeating-linear-gradient هو اللي بيعمل خطوط أفقية
+   كل 4px: شريطين شفافين (2px) + شريطين بتاعة اللون الأسود الخفيف (2px)
+   ده بيعطي effect الـ CRT monitor القديم
+================================================================ */
+
+.scanline-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+
+/* ================================================================
+   4. HEADER
+================================================================ */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+
+  /* position: sticky = بيفضل فوق الشاشة حتى لو scroll-ت */
+  position: sticky;
+  top: 0;
+  z-index: 100;  /* عشان يكون فوق باقي الـ elements */
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--green);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-dim);
+
+  /* box-shadow: بيعمل glow effect حوالين العنصر
+     الأرقام: x-offset, y-offset, blur-radius, color
+     0 0 12px = مركزي بدون offset، blur كبير = glow ناعم */
+  box-shadow: 0 0 12px var(--green-glow);
+}
+
+.logo-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.logo-text {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.logo-sub {
+  font-size: 9px;
+  color: var(--text2);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ================================================================
+   PULSE DOT — النقطة اللي بتومض
+
+   .pulse-dot بتاخد animation اسمها "pulse"
+   اللي معرفها في قسم الـ Animations تحت
+
+   background + box-shadow بعملوا النقطة مع الـ glow حواليها
+================================================================ */
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.timestamp {
+  font-size: 10px;
+  color: var(--text2);
+  letter-spacing: 1px;
+}
+
+
+/* ================================================================
+   5. NAVIGATION
+================================================================ */
+
+.nav {
+  display: flex;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  overflow-x: auto;  /* على الموبايل يقدر يـ scroll أفقياً */
+}
+
+.nav-item {
+  padding: 10px 16px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--mono);
+
+  /* إزالة الـ default button styles */
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;  /* الخط الجاي تحت */
+
+  transition: all 0.2s;  /* أي تغيير بياخد 0.2 ثانية */
+}
+
+.nav-item:hover {
+  color: var(--green);
+}
+
+/* .active class بتتضاف من الـ JavaScript لما تضغط على الـ button */
+.nav-item.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+  background: var(--green-dim);
+}
+
+
+/* ================================================================
+   6. PAGES SYSTEM
+   ================================================================
+
+   الطريقة دي اسمها "Single Page Application" pattern بس بـ CSS بس.
+
+   كل الصفحات موجودة في الـ HTML بس مخفية بـ display: none
+   الـ .active class بس اللي بتخلي الصفحة تبان
+
+   JavaScript بيضيف .active على الصفحة المطلوبة
+   ويشيل .active من باقي الصفحات
+================================================================ */
+
+.main {
+  padding: 16px 20px;
+  max-width: 1200px;
+  margin: 0 auto;  /* يعمل centering أفقي */
+}
+
+/* كل الصفحات مخفية بـ default */
+.page {
+  display: none;
+}
+
+/* بس الصفحة اللي عندها .active هي اللي بتبان */
+.page.active {
+  display: block;
+}
+
+
+/* ================================================================
+   7. STAT CARDS
+   ================================================================
+
+   الـ ::before Pseudo-element = بيعمل عنصر وهمي قبل محتوى الـ div
+   من غير ما تضيف HTML جديد.
+
+   هنا بستخدمه عشان أعمل الشريط الملون اللي فوق كل card
+   بدل ما أضيف div إضافي في الـ HTML
+================================================================ */
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);  /* 4 أعمدة متساوية */
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  position: relative;  /* لازم يكون relative عشان ::before يشتغل صح */
+  overflow: hidden;
+}
+
+/* الشريط الملون فوق الـ card */
+.stat-card::before {
+  content: '';           /* لازم يكون موجود حتى لو فاضي */
+  position: absolute;    /* مكانه جوا الـ card */
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  /* اللون بيتحدد حسب الـ class الإضافية */
+}
+
+.stat-card.red::before    { background: var(--red); }
+.stat-card.amber::before  { background: var(--amber); }
+.stat-card.green::before  { background: var(--green); }
+.stat-card.blue::before   { background: var(--blue); }
+
+.stat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: var(--sans);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+/* لون الرقم الكبير حسب نوع الـ card */
+.stat-card.red   .stat-value  { color: var(--red); }
+.stat-card.amber .stat-value  { color: var(--amber); }
+.stat-card.green .stat-value  { color: var(--green); }
+.stat-card.blue  .stat-value  { color: var(--blue); }
+
+.stat-change      { font-size: 10px; color: var(--text2); }
+.stat-change.up   { color: var(--red); }   /* ارتفاع = خطر = أحمر */
+.stat-change.down { color: var(--green); } /* انخفاض = تحسن = أخضر */
+
+
+/* ================================================================
+   8. GRID LAYOUTS
+================================================================ */
+
+/* عمودين متساويين */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* عمود كبير + عمود صغير (2:1) */
+.grid-3-1 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+
+/* ================================================================
+   9. PANEL COMPONENT
+   ================================================================
+
+   الـ panel هو أساس كل الـ cards في الـ dashboard
+   بيتكون من: panel-header + panel-body
+================================================================ */
+
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;  /* يخلي الـ border-radius يأثر على كل حاجة جوا */
+  margin-bottom: 12px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+/* النقطة الخضرا قبل العنوان */
+.panel-title-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 4px var(--green);
+}
+
+.panel-body {
+  padding: 12px 14px;
+}
+
+/* Badges (الـ labels الصغيرة) */
+.panel-badge {
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.badge-red    { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(255,68,68,0.3); }
+.badge-amber  { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,170,0,0.3); }
+.badge-green  { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+.badge-blue   { background: var(--blue-dim);  color: var(--blue);  border: 1px solid rgba(0,170,255,0.3); }
+
+/* Buttons */
+.action-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--mono);
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+
+/* ================================================================
+   10. ALERT ITEMS
+================================================================ */
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.alert-item:last-child { border-bottom: none; }
+.alert-item:hover      { background: rgba(0, 255, 136, 0.04); }
+
+/* الشريط الجانبي (severity indicator) */
+.alert-severity {
+  width: 4px;
+  min-width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  margin-top: 2px;
+}
+
+.sev-critical { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+.sev-high     { background: var(--amber); }
+.sev-medium   { background: var(--blue); }
+.sev-low      { background: var(--green); }
+
+.alert-content { flex: 1; min-width: 0; }  /* min-width: 0 مهم عشان الـ text-overflow يشتغل */
+
+.alert-title {
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;  /* ... لما النص يكون طويل */
+}
+
+.alert-meta {
+  font-size: 10px;
+  color: var(--text2);
+  display: flex;
+  gap: 10px;
+}
+
+.alert-tag  { color: var(--green); }
+.alert-time { color: var(--text2); }
+
+
+/* ================================================================
+   11. LIVE FEED
+================================================================ */
+
+.feed-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.feed-item:last-child { border-bottom: none; }
+
+.feed-time {
+  color: var(--text2);
+  white-space: nowrap;
+  min-width: 55px;
+  font-size: 10px;
+  padding-top: 1px;
+}
+
+.feed-msg       { color: var(--text); line-height: 1.4; }
+.feed-highlight { color: var(--green); }
+.feed-warn      { color: var(--amber); }
+.feed-danger    { color: var(--red); }
+
+
+/* ================================================================
+   12. THREAT HEATMAP
+================================================================ */
+
+.threat-map { padding: 12px 14px; }
+
+/* CSS Grid بيعمل شبكة 20 عمود تلقائياً */
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.map-cell {
+  aspect-ratio: 1;  /* مربع دايماً (طول = عرض) */
+  border-radius: 2px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+/* hover: بتكبر الخلية وبتبانها فوق باقي الخلايا */
+.map-cell:hover {
+  transform: scale(1.3);
+  position: relative;
+  z-index: 1;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9px;
+  color: var(--text2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.legend-bar { display: flex; gap: 2px; }
+
+.legend-cell {
+  width: 12px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+
+/* ================================================================
+   13. DONUT CHART HELPERS
+   ================================================================
+
+   الـ SVG Donut Chart بيشتغل بالطريقة دي:
+   - كل دايرة عندها stroke (خط حواليها) بدل fill
+   - stroke-width كبير = بيبان كحلقة مش خط رفيع
+
+   stroke-dasharray: "X Y"
+   - X = طول الجزء المرسوم (الملون)
+   - Y = طول الجزء الفاضي
+   - المجموع X+Y = محيط الدايرة الكاملة
+
+   محيط الدايرة = 2 × π × r
+   مثال: r=46 → محيط = 2 × 3.14159 × 46 = 289.03
+
+   عشان ترسم 30%: X = 289.03 × 0.30 = 86.7، Y = 289.03 - 86.7 = 202.3
+
+   stroke-dashoffset: بيبدأ الرسم من مكان معين
+   (سالب = نقل الـ starting point للأمام)
+
+   transform="rotate(-90 cx cy)" = يبدأ من فوق مش من اليمين
+================================================================ */
+
+.donut-container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 14px;
+}
+
+.donut-legend { flex: 1; }
+
+.donut-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 11px;
+}
+
+.donut-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;  /* متصغرش لما المكان يضيق */
+}
+
+.donut-name { color: var(--text); flex: 1; }
+.donut-pct  { color: var(--text2); min-width: 30px; text-align: right; }
+
+
+/* ================================================================
+   14. SEARCH PAGE
+================================================================ */
+
+.search-box-wrapper {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+/* الـ $ اللي قبل الـ input */
+.search-prefix {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);  /* يوسطه عمودياً بالظبط */
+  color: var(--green);
+  font-size: 13px;
+  pointer-events: none;  /* مش بيتأثر بالـ click */
+}
+
+.search-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 12px 14px 12px 34px;  /* padding-left كبير عشان الـ $ */
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  caret-color: var(--green);  /* لون الـ cursor جوا الـ input */
+}
+
+.search-input::placeholder { color: var(--text2); }
+
+.search-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 16px rgba(0, 255, 136, 0.15);  /* glow لما تضغط عليه */
+}
+
+/* Filter Chips */
+.search-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;  /* لو كانوا كتير يروحوا على سطر جديد */
+}
+
+.filter-chip {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  background: var(--bg2);
+  transition: all 0.2s;
+  font-family: var(--mono);
+}
+
+.filter-chip:hover  { border-color: var(--green); color: var(--green); }
+.filter-chip.active { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
+/* Search Results */
+.result-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.result-item:hover { border-color: var(--border2); }
+
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.result-source { font-size: 10px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+.result-date   { font-size: 10px; color: var(--text2); }
+.result-title  { font-size: 12px; color: var(--text); margin-bottom: 4px; }
+.result-preview { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* Highlighted search term */
+.result-highlight {
+  color: var(--amber);
+  background: var(--amber-dim);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.result-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+.result-tag {
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+/* Empty state */
+.empty-state {
+  color: var(--text2);
+  font-size: 11px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.empty-prefix { color: var(--green); }
+
+
+/* ================================================================
+   15. ANALYTICS / CHARTS
+================================================================ */
+
+.chart-container {
+  padding: 12px 14px;
+  height: 200px;
+}
+
+/* Bar Chart */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;  /* الأعمدة تبدأ من تحت */
+  gap: 4px;
+  height: 160px;
+}
+
+.bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 3px 3px 0 0;  /* زوايا مدورة فوق بس */
+  transition: opacity 0.2s;
+  min-height: 4px;
+}
+
+.bar:hover { opacity: 0.8; }
+
+.bar-label {
+  font-size: 9px;
+  color: var(--text2);
+  text-align: center;
+  white-space: nowrap;
+}
+
+
+/* ================================================================
+   16. USER TABLE
+================================================================ */
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;  /* يشيل الـ gap بين خلايا الجدول */
+}
+
+.user-table th {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+.user-table td {
+  padding: 10px 12px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.user-table tr:last-child td { border-bottom: none; }
+.user-table tr:hover td { background: rgba(0, 255, 136, 0.03); }
+
+/* Avatar دائري بحروف المستخدم */
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid var(--border2);
+}
+
+.user-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-name  { font-size: 12px; color: var(--text); }
+.user-email { font-size: 10px; color: var(--text2); }
+
+/* Role Badges */
+.role-badge {
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.role-admin   { background: var(--red-dim);  color: var(--red);  border: 1px solid rgba(255,68,68,0.25); }
+.role-analyst { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(0,170,255,0.25); }
+.role-viewer  { background: var(--bg3);      color: var(--text2); border: 1px solid var(--border); }
+
+
+/* ================================================================
+   17. ANIMATIONS
+   ================================================================
+
+   @keyframes بتعرف حركة متكررة.
+   الاسم بعدين بتستخدمه في: animation: اسم-المدة-السلوك;
+
+   "pulse" = النقطة الخضرا في الـ header
+   "blink" = المؤشر (cursor) في صفحة البحث
+================================================================ */
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 6px var(--green);
+  }
+  50% {
+    opacity: 0.5;
+    box-shadow: 0 0 2px var(--green);
+  }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.blink {
+  animation: blink 1s step-end infinite;
+  /* step-end = بدون تدرج، مباشر (on/off) */
+}
+
+
+/* ================================================================
+   18. SCROLLBAR STYLING
+   ================================================================
+
+   ::-webkit-scrollbar = بيشتغل على Chrome وEdge وSafari
+   Firefox بيحتاج scrollbar-width و scrollbar-color
+================================================================ */
+
+::-webkit-scrollbar         { width: 4px; height: 4px; }
+::-webkit-scrollbar-track   { background: var(--bg); }
+::-webkit-scrollbar-thumb   { background: var(--border2); border-radius: 2px; }
+
+
+/* ================================================================
+   19. RESPONSIVE — الموبايل
+   ================================================================
+
+   @media query = بتطبق styles بس لو الشاشة أصغر من حجم معين
+   max-width: 600px = موبايل (أقل من 600px)
+================================================================ */
+
+@media (max-width: 600px) {
+
+  /* 4 stats → 2 rows بـ عمودين */
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* grids تبقى عمود واحد فوق التاني */
+  .grid-2,
+  .grid-3-1 {
+    grid-template-columns: 1fr;
+  }
+
+  /* إخفاء الـ timestamp في الهيدر */
+  .header-right .timestamp {
+    display: none;
+  }
+
+  /* الـ nav يقدر يـ scroll أفقياً */
+  .nav {
+    overflow-x: auto;
+  }
+}

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DarkWatch — Threat Intelligence</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Our stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== SCANLINE OVERLAY ===================== -->
+  <!-- div فاضي بيعمل effect بصري زي شاشة الـ CRT القديمة -->
+  <div class="scanline-overlay"></div>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="header">
+
+    <!-- Logo -->
+    <div class="logo">
+      <div class="logo-icon">
+        <!-- SVG بسيط شكل رادار/هدف -->
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="8" cy="8" r="5" stroke="#00ff88" stroke-width="1.2"/>
+          <circle cx="8" cy="8" r="2" fill="#00ff88"/>
+          <line x1="8" y1="1" x2="8" y2="3" stroke="#00ff88" stroke-width="1.2"/>
+          <line x1="8" y1="13" x2="8" y2="15" stroke="#00ff88" stroke-width="1.2"/>
+          <line x1="1" y1="8" x2="3" y2="8" stroke="#00ff88" stroke-width="1.2"/>
+          <line x1="13" y1="8" x2="15" y2="8" stroke="#00ff88" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">DarkWatch</div>
+        <div class="logo-sub">Threat Intelligence Platform</div>
+      </div>
+    </div>
+
+    <!-- Header right side: status + clock -->
+    <div class="header-right">
+      <div class="status-badge">
+        <div class="pulse-dot"></div>
+        LIVE MONITORING
+      </div>
+      <!-- id="clock" — JavaScript هيحطط فيه الوقت -->
+      <div class="timestamp" id="clock">--:--:-- UTC</div>
+    </div>
+
+  </header>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <!-- data-page attribute بتحدد إيه الصفحة اللي هتتفتح لما تضغط -->
+  <nav class="nav">
+    <button class="nav-item active" data-page="overview">// Overview</button>
+    <button class="nav-item" data-page="alerts">// Alerts</button>
+    <button class="nav-item" data-page="search">// Leaked Data</button>
+    <button class="nav-item" data-page="analytics">// Analytics</button>
+    <button class="nav-item" data-page="users">// Users</button>
+  </nav>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="main">
+
+    <!-- ========== PAGE: OVERVIEW ========== -->
+    <section class="page active" id="page-overview">
+
+      <!-- Stat Cards Row -->
+      <div class="stats-row">
+        <div class="stat-card red">
+          <div class="stat-label">Critical Threats</div>
+          <div class="stat-value" id="stat-critical">14</div>
+          <div class="stat-change up">↑ 3 from yesterday</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Active Alerts</div>
+          <!-- id="stat-alerts" عشان JS يقدر يغير الرقم ده live -->
+          <div class="stat-value" id="stat-alerts">47</div>
+          <div class="stat-change up">↑ 12 in 24h</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Leaked Records</div>
+          <div class="stat-value">2.1M</div>
+          <div class="stat-change">↑ 84K today</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Sources Monitored</div>
+          <div class="stat-value">389</div>
+          <div class="stat-change down">↓ 2 offline</div>
+        </div>
+      </div>
+
+      <!-- Grid: Heatmap + Donut -->
+      <div class="grid-3-1">
+
+        <!-- Threat Heatmap Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-dot"></div>
+              THREAT ACTIVITY HEATMAP
+            </div>
+            <span class="panel-badge badge-red">LIVE</span>
+          </div>
+          <div class="threat-map">
+            <!-- id="heatmap" — JS هيولد الـ cells جوا ده -->
+            <div class="map-grid" id="heatmap"></div>
+            <div class="map-legend">
+              <span>LOW</span>
+              <!-- id="legend-bar" — JS هيولد الألوان جوا ده -->
+              <div class="legend-bar" id="legend-bar"></div>
+              <span>CRITICAL</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Severity Donut Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-dot"></div>
+              SEVERITY
+            </div>
+          </div>
+          <div class="donut-container" style="flex-direction: column; gap: 10px;">
+
+            <!-- SVG Donut Chart — شرح تفصيلي في شيت الـ CSS -->
+            <svg width="120" height="120" viewBox="0 0 120 120" style="margin: 0 auto;">
+              <!-- الدايرة الرمادية الخلفية (background track) -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#1a2020" stroke-width="16"/>
+              <!-- Critical 30% — stroke-dasharray بتتحكم في الجزء اللي بيتلون -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#ff4444" stroke-width="16"
+                stroke-dasharray="86.7 202.9" stroke-dashoffset="0"
+                transform="rotate(-90 60 60)"/>
+              <!-- High 25% -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#ffaa00" stroke-width="16"
+                stroke-dasharray="72.3 217.3" stroke-dashoffset="-86.7"
+                transform="rotate(-90 60 60)"/>
+              <!-- Medium 27% -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#00aaff" stroke-width="16"
+                stroke-dasharray="78 211.6" stroke-dashoffset="-159"
+                transform="rotate(-90 60 60)"/>
+              <!-- Low 18% -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#00ff88" stroke-width="16"
+                stroke-dasharray="52 237.6" stroke-dashoffset="-237"
+                transform="rotate(-90 60 60)"/>
+              <!-- النص في النص في الوسط -->
+              <text x="60" y="56" text-anchor="middle" fill="#c8d8c8"
+                font-size="18" font-weight="700" font-family="Syne, sans-serif">47</text>
+              <text x="60" y="70" text-anchor="middle" fill="#7a9a7a"
+                font-size="9" font-family="JetBrains Mono, monospace" letter-spacing="1">ALERTS</text>
+            </svg>
+
+            <!-- Legend items -->
+            <div style="width: 100%;">
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--red);"></div>
+                <div class="donut-name">Critical</div>
+                <div class="donut-pct" style="color: var(--red);">30%</div>
+              </div>
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--amber);"></div>
+                <div class="donut-name">High</div>
+                <div class="donut-pct" style="color: var(--amber);">25%</div>
+              </div>
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--blue);"></div>
+                <div class="donut-name">Medium</div>
+                <div class="donut-pct" style="color: var(--blue);">27%</div>
+              </div>
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--green);"></div>
+                <div class="donut-name">Low</div>
+                <div class="donut-pct" style="color: var(--green);">18%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /grid-3-1 -->
+
+      <!-- Grid: Live Feed + Recent Alerts -->
+      <div class="grid-2">
+
+        <!-- Live Feed Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-dot"></div>
+              LIVE FEED
+            </div>
+            <span class="panel-badge badge-green">STREAMING</span>
+          </div>
+          <!-- id="live-feed" — JS بيضيف items هنا كل 7 ثواني -->
+          <div class="panel-body" id="live-feed">
+            <div class="feed-item">
+              <div class="feed-time">just now</div>
+              <div class="feed-msg">
+                <span class="feed-danger">CRITICAL:</span>
+                Credential dump detected on <span class="feed-highlight">marketplace[.]onion</span>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">2m ago</div>
+              <div class="feed-msg">
+                <span class="feed-warn">HIGH:</span>
+                New ransomware variant <span class="feed-highlight">BlackStar.v2</span> listed for sale
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">5m ago</div>
+              <div class="feed-msg">
+                Source <span class="feed-highlight">forum-4821</span> posted new database leak thread
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">9m ago</div>
+              <div class="feed-msg">
+                <span class="feed-danger">ALERT:</span>
+                Your domain <span class="feed-highlight">acme.com</span> mentioned in breach post
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">12m ago</div>
+              <div class="feed-msg">
+                Telegram channel <span class="feed-highlight">@databrokers</span> updated with 44K new records
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Alerts Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-dot"></div>
+              RECENT ALERTS
+            </div>
+            <button class="action-btn" data-page="alerts">VIEW ALL →</button>
+          </div>
+          <div class="panel-body">
+            <div class="alert-item" data-page="alerts">
+              <div class="alert-severity sev-critical"></div>
+              <div class="alert-content">
+                <div class="alert-title">Corporate email credentials exposed</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">#credential-leak</span>
+                  <span class="alert-time">4 min ago</span>
+                </div>
+              </div>
+              <span class="panel-badge badge-red">CRITICAL</span>
+            </div>
+            <div class="alert-item" data-page="alerts">
+              <div class="alert-severity sev-high"></div>
+              <div class="alert-content">
+                <div class="alert-title">Customer PII database on sale</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">#data-breach</span>
+                  <span class="alert-time">27 min ago</span>
+                </div>
+              </div>
+              <span class="panel-badge badge-amber">HIGH</span>
+            </div>
+            <div class="alert-item" data-page="alerts">
+              <div class="alert-severity sev-high"></div>
+              <div class="alert-content">
+                <div class="alert-title">API key detected in paste dump</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">#api-exposure</span>
+                  <span class="alert-time">1h ago</span>
+                </div>
+              </div>
+              <span class="panel-badge badge-amber">HIGH</span>
+            </div>
+            <div class="alert-item" data-page="alerts">
+              <div class="alert-severity sev-medium"></div>
+              <div class="alert-content">
+                <div class="alert-title">Brand impersonation phishing kit</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">#phishing</span>
+                  <span class="alert-time">3h ago</span>
+                </div>
+              </div>
+              <span class="panel-badge badge-blue">MED</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /grid-2 -->
+
+    </section><!-- /page-overview -->
+
+
+    <!-- ========== PAGE: ALERTS ========== -->
+    <section class="page" id="page-alerts">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-dot"></div>
+            THREAT ALERTS & MONITORING
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <span class="panel-badge badge-red">14 CRITICAL</span>
+            <span class="panel-badge badge-amber">18 HIGH</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <!-- Filter chips — data-filter بتتعرف عليها في الـ JS -->
+          <div class="search-filters" style="margin-bottom: 12px;">
+            <button class="filter-chip active" data-filter="all">ALL</button>
+            <button class="filter-chip" data-filter="critical">CRITICAL</button>
+            <button class="filter-chip" data-filter="high">HIGH</button>
+            <button class="filter-chip" data-filter="medium">MEDIUM</button>
+            <button class="filter-chip" data-filter="low">LOW</button>
+          </div>
+          <!-- id="alerts-list" — JS بيولد قائمة التهديدات هنا -->
+          <div id="alerts-list"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== PAGE: LEAKED DATA SEARCH ========== -->
+    <section class="page" id="page-search">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-dot"></div>
+            LEAKED DATA SEARCH
+          </div>
+          <span class="panel-badge badge-blue">2.1M RECORDS INDEXED</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- Search Input -->
+          <div class="search-box-wrapper">
+            <span class="search-prefix">$</span>
+            <!-- id="search-input" — JS بيسمع على الكتابة فيه -->
+            <input
+              type="text"
+              class="search-input"
+              id="search-input"
+              placeholder="search email, domain, IP, keyword..."
+            />
+          </div>
+
+          <!-- Source Filters -->
+          <div class="search-filters">
+            <button class="filter-chip active" data-filter="all">ALL SOURCES</button>
+            <button class="filter-chip" data-filter="paste">PASTE SITES</button>
+            <button class="filter-chip" data-filter="forum">FORUMS</button>
+            <button class="filter-chip" data-filter="market">MARKETPLACES</button>
+            <button class="filter-chip" data-filter="telegram">TELEGRAM</button>
+          </div>
+
+          <!-- id="search-results" — JS بيحط النتايج هنا -->
+          <div id="search-results">
+            <div class="empty-state">
+              <span class="empty-prefix">_</span>
+              Enter query to search indexed dark web data
+              <span class="blink">█</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== PAGE: ANALYTICS ========== -->
+    <section class="page" id="page-analytics">
+
+      <!-- Stat Cards -->
+      <div class="stats-row">
+        <div class="stat-card red">
+          <div class="stat-label">This Week</div>
+          <div class="stat-value" style="font-size: 22px;">+247</div>
+          <div class="stat-change up">threats detected</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Avg Response</div>
+          <div class="stat-value" style="font-size: 22px;">4.2m</div>
+          <div class="stat-change down">↓ 1.1m faster</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" style="font-size: 22px;">89%</div>
+          <div class="stat-change down">↑ 3% vs last wk</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Data Sources</div>
+          <div class="stat-value" style="font-size: 22px;">389</div>
+          <div class="stat-change">active channels</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+
+        <!-- Bar Chart -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-dot"></div>
+              THREATS BY DAY (7 DAYS)
+            </div>
+          </div>
+          <div class="chart-container">
+            <!-- id="bar-chart" — JS بيبني الأعمدة هنا -->
+            <div class="bar-chart" id="bar-chart"></div>
+          </div>
+        </div>
+
+        <!-- Category Donut -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-dot"></div>
+              THREAT CATEGORIES
+            </div>
+          </div>
+          <div class="donut-container">
+            <svg width="100" height="100" viewBox="0 0 100 100" style="flex-shrink: 0;">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#1a2020" stroke-width="14"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#ff4444" stroke-width="14"
+                stroke-dasharray="71.6 167.6" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#ffaa00" stroke-width="14"
+                stroke-dasharray="59.7 179.5" stroke-dashoffset="-71.6" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#aa66ff" stroke-width="14"
+                stroke-dasharray="47.7 191.5" stroke-dashoffset="-131.3" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#00aaff" stroke-width="14"
+                stroke-dasharray="59.7 179.5" stroke-dashoffset="-179" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--red);"></div>
+                <div class="donut-name">Credential Leak</div>
+                <div class="donut-pct" style="color: var(--red);">30%</div>
+              </div>
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--amber);"></div>
+                <div class="donut-name">Data Breach</div>
+                <div class="donut-pct" style="color: var(--amber);">25%</div>
+              </div>
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--purple);"></div>
+                <div class="donut-name">Ransomware</div>
+                <div class="donut-pct" style="color: var(--purple);">20%</div>
+              </div>
+              <div class="donut-item">
+                <div class="donut-dot" style="background: var(--blue);"></div>
+                <div class="donut-name">Phishing Kit</div>
+                <div class="donut-pct" style="color: var(--blue);">25%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sparkline Trend -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-dot"></div>
+            LEAK VOLUME TREND (30 DAYS)
+          </div>
+          <span class="panel-badge badge-amber">↑ 34% INCREASE</span>
+        </div>
+        <div style="padding: 12px 14px;">
+          <!-- id="sparkline-svg" — JS بيرسم الـ line chart جواه -->
+          <svg id="sparkline-svg" width="100%" height="80" viewBox="0 0 600 80"
+            preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="spark-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00ff88" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- JS هيضيف path هنا -->
+          </svg>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ========== PAGE: USER MANAGEMENT ========== -->
+    <section class="page" id="page-users">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-dot"></div>
+            USER MANAGEMENT
+          </div>
+          <button class="action-btn" style="border-color: var(--green); color: var(--green);">
+            + ADD USER
+          </button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>USER</th>
+                <th>ROLE</th>
+                <th>LAST ACTIVE</th>
+                <th>ALERTS HANDLED</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <!-- id="user-tbody" — JS بيولد الـ rows هنا -->
+            <tbody id="user-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JavaScript file — لازم يكون في الآخر عشان الـ DOM يكون اتبنى الأول -->
+  <script src="app.js"></script>
+
+</body>
+</html>
